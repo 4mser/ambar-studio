@@ -29,6 +29,7 @@ Your job is to deliver a piece the user can publish without fixing it: correct, 
    - still images: carousels, store screenshots, OG cards, posts → `references/stills.md`
    - runtime API → `references/api.md`
    - motion: cameras, transitions, captions, particles, charts, beat grids, formats → `references/motion.md`
+   - launch spots and product films: continuous transformations, shared-element morphs, a camera that frames what is said, dense quiet sound → `references/launch.md`
    - writing on screen and in narration → `references/writing.md`
    - music, sound, voices, fonts, icons, images and libraries from outside, with their licenses → `references/resources.md`
    - the mascot: ÁMBAR, talking, blinking, gaze → `references/mascots.md`
