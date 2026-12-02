@@ -6,3 +6,5 @@ out/
 **/voice/*.wav
 **/voice/manifest.json
 .claude/worktrees/
+# frames `ambar footage` extracts from the sources (regenerable)
+**/footage/.frames/

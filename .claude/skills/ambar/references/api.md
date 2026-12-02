@@ -172,6 +172,19 @@ sc.spotlight(t, { box, from, to, pad = 10, radius = 14 })
 sc.callout(t, { box, text, from, to, side: 'right' | 'left' | 'top' | 'bottom' })
 ```
 
+## Footage · `/@ambar/runtime/footage.js`
+
+Real video cut from `edit.json`. See `footage.md`.
+
+```js
+const fx = await footage(stage, { edit = 'edit.json', frames = 'footage/.frames/index.json' })
+fx.render(t)                             // first thing in render(t); everything else goes above
+fx.cutAt(t)                              // the cut on screen or null
+fx.edit                                  // { sources, cuts } after normalizeEdit
+// pure helpers, also used by the editor: normalizeEdit, cutIndexAt, sourceTime, frameOf,
+// lightFilter, framing, splitAt, moveJoint, trimEdge, reorder, place, remove
+```
+
 ## ambar.json
 
 ```json

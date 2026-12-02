@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>AMBAR · footage</title>
+  <link rel="stylesheet" href="/@ambar/runtime/ambar.css">
+  <style>
+    #stage { background: #000; }
+    .shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(11, 7, 4, .9), rgba(11, 7, 4, .7) 45%, rgba(11, 7, 4, .1) 80%); }
+    .kicker { position: absolute; left: 120px; top: 360px; font: 600 28px/1 var(--mono); letter-spacing: .16em; color: var(--honey); }
+    .title { position: absolute; left: 120px; top: 410px; width: 1100px; font-size: 104px; line-height: 1.02; font-weight: 750; letter-spacing: -.025em; }
+    .sub { position: absolute; left: 120px; top: 660px; width: 900px; font-size: 34px; line-height: 1.35; color: var(--muted); }
+    .tag { position: absolute; right: 96px; bottom: 66px; padding: 8px 12px; border-radius: 8px; background: rgba(11, 7, 4, .72); font: 600 22px/1 var(--mono); letter-spacing: .12em; color: rgba(255, 244, 224, .8); }
+    .credit { position: absolute; left: 120px; bottom: 72px; font: 500 18px/1.4 var(--mono); color: rgba(255, 244, 224, .5); }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <div class="shade" id="shade"></div>
+    <div class="layer" id="text">
+      <div class="kicker" id="kicker"></div>
+      <div class="title" id="title"></div>
+      <div class="sub" id="sub"></div>
+    </div>
+    <div class="tag" id="tag"></div>
+    <div class="credit" id="credit">Music: "Inspired" Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
+    <div class="grain" id="grain"></div>
+  </div>
+  <script type="module" src="./scene.js"></script>
+</body>
+</html>

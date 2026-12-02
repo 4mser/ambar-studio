@@ -1,0 +1,15 @@
+{
+  "sources": {
+    "fractal": { "file": "footage/fractal.mp4", "name": "Fractal zoom" },
+    "life": { "file": "footage/life.mp4", "name": "Game of Life" },
+    "rule30": { "file": "footage/rule30.mp4", "name": "Rule 30" },
+    "glow": { "file": "footage/glow.mp4", "name": "Amber glow" }
+  },
+  "cuts": [
+    { "source": "glow", "start": 0, "end": 3.2, "from": 0.5, "speed": 1, "zoom": 1.2, "x": 0.5, "y": 0.5, "light": { "brightness": -0.35, "contrast": 0.2 } },
+    { "source": "fractal", "start": 3.2, "end": 7.4, "from": 1, "speed": 1, "zoom": 1, "x": 0.5, "y": 0.5, "fade": 0.4 },
+    { "source": "life", "start": 7.4, "end": 10.2, "from": 2, "speed": 1, "zoom": 1.35, "x": 0.3, "y": 0.4, "light": { "saturation": 0.2 } },
+    { "source": "rule30", "start": 10.2, "end": 12.8, "from": 0, "speed": 0.5, "zoom": 1.6, "x": 0.5, "y": 0, "light": { "brightness": -0.3, "warmth": 0.4 } },
+    { "source": "fractal", "start": 12.8, "end": 16, "from": 4.5, "speed": 0.8, "zoom": 1.1, "x": 0.5, "y": 0.5, "light": { "brightness": -0.2 }, "fade": 0.6 }
+  ]
+}

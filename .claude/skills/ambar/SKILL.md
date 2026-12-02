@@ -28,6 +28,7 @@ Your job is to deliver a piece the user can publish without fixing it: correct, 
    - document → `references/doc.md`
    - still images: carousels, store screenshots, OG cards, posts → `references/stills.md`
    - runtime API → `references/api.md`
+   - real video cut on a timeline, the `ambar edit` editor, `edit.json` → `references/footage.md`
    - motion: cameras, transitions, captions, particles, charts, beat grids, formats → `references/motion.md`
    - launch spots and product films: continuous transformations, shared-element morphs, a camera that frames what is said, dense quiet sound → `references/launch.md`
    - writing on screen and in narration → `references/writing.md`
@@ -84,8 +85,10 @@ Your job is to deliver a piece the user can publish without fixing it: correct, 
 | `ambar render <project> --gif out.gif` | Looping GIF |
 | `ambar embed <project> [--out dir]` | Live web player for a site (see video.md) |
 | `ambar studio <project>` | Timeline in the browser, for the user |
+| `ambar edit <project>` | Footage editor in the browser, for the user (writes `edit.json`) |
+| `ambar footage <project>` | Extract clip frames from `footage/` (render does it too) |
 | `ambar slides <deck.html>` | PDF + PNG per slide |
 | `ambar doc <doc.html> [--png] [--paper a4\|letter\|a5] [--long]` | PDF (A4, Letter, A5, or one long page), checked for Type 3 fonts, shadows and page count |
 | `ambar stills <template.html> [--sizes post,story,ios] [--sheet]` | Every item × size of a still template (carousel, store, OG) |
 
-`ambar studio` opens a browser and keeps running; start it only when the user wants to scrub the timeline.
+`ambar studio` and `ambar edit` open a browser and keep running; start them only when the user wants to scrub the timeline or cut footage by hand.

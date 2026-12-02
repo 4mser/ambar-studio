@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AMBAR Edit</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='6' fill='%23F2A324'/></svg>">
+  <link rel="stylesheet" href="/@ambar/runtime/ambar.css">
+  <link rel="stylesheet" href="/@ambar/studio/edit.css">
+</head>
+<body>
+  <header class="bar">
+    <div class="brand"><svg id="logo" viewBox="0 0 30 30"></svg>AMBAR <span>Edit</span></div>
+    <span class="meta" id="meta">loading…</span>
+    <div class="grow"></div>
+    <span class="msg" id="msg"></span>
+    <div class="prog" id="prog"><i></i></div>
+    <span class="status" id="status">Saved</span>
+    <button id="undo" title="Undo (⌘Z)">↶</button>
+    <button id="redo" title="Redo (⇧⌘Z)">↷</button>
+    <button id="save" title="Save edit.json (⌘S)">Save</button>
+    <button class="primary" id="render" title="Save and render the video">Render</button>
+  </header>
+
+  <section class="middle">
+    <div class="col">
+      <div class="head">Live <b>with your changes</b></div>
+      <div class="live" id="live">
+        <div class="livebox" id="livebox">
+          <iframe id="comp" scrolling="no" title="Composition"></iframe>
+          <div class="loading" id="loading">Loading the composition…</div>
+          <div class="frameDrag" id="frameDrag" title="Drag to move the framing · wheel to zoom"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col source">
+      <div class="head" id="sourceHead">Library <b>· drag a clip onto the timeline</b><span class="grow"></span><span id="sourceInfo"></span></div>
+      <div class="viewer" id="viewer">
+        <div class="library" id="library"></div>
+        <div class="srcbox" id="srcbox">
+          <video id="srcVideo" playsinline muted preload="auto"></video>
+          <div class="window" id="window"><b>In the frame</b></div>
+        </div>
+      </div>
+      <div class="strip" id="strip">
+        <div class="thumbs" id="thumbs"></div>
+        <div class="span" id="span"><b id="spanText"></b></div>
+        <div class="hover" id="stripHover"><b></b></div>
+      </div>
+      <div class="stripTimes" id="stripTimes"><span>0:00</span><span id="stripHint">Drag the window to choose which part of the clip plays</span><span id="stripEnd"></span></div>
+    </div>
+
+    <div class="col">
+      <div class="head">Inspector</div>
+      <div class="inspector" id="inspector"></div>
+    </div>
+  </section>
+
+  <section class="dock" id="dock">
+    <div class="grip" id="grip" title="Drag to resize"></div>
+    <div class="tools">
+      <button class="play" id="play" title="Play / pause (space)">▶</button>
+      <div class="clock"><b id="time">0:00.0</b><span>/ <span id="total">0:00.0</span></span></div>
+      <button class="icon" id="prevCut" title="Previous cut ([)">⟨</button>
+      <button class="icon" id="nextCut" title="Next cut (])">⟩</button>
+      <button id="split" title="Split the cut under the playhead (S)">Split</button>
+      <button id="libraryBtn" title="Show the library">Library</button>
+      <label class="snap"><input type="checkbox" id="snap" checked> Snap</label>
+      <div class="zoom"><span>Zoom</span><button class="icon" id="zoomOut">−</button><input type="range" id="zoom" min="0" max="100" value="0"><button class="icon" id="zoomIn">+</button><button id="fit">Fit</button></div>
+    </div>
+    <div class="timeline" id="timeline">
+      <div class="inner" id="inner">
+        <div class="ruler" id="ruler"></div>
+        <span class="lane-label" style="top:28px">Sound</span>
+        <canvas class="wave" id="wave"></canvas>
+        <span class="lane-label" style="top:72px">Narration</span>
+        <div id="cues"></div>
+        <span class="lane-label" style="top:110px">Footage</span>
+        <div id="cuts"></div>
+        <div class="playhead" id="playhead"><div class="knob" id="knob"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="toast" id="toast"></div>
+  <audio id="sound" preload="auto"></audio>
+  <script src="/@ambar/mascot/ambar.js"></script>
+  <script type="module" src="/@ambar/studio/edit.js"></script>
+</body>
+</html>

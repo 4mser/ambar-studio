@@ -24,6 +24,7 @@ Todo lo que ves en este README lo renderizó AMBAR.
 | **Una mezcla de verdad** | Música que baja bajo la voz con un seguidor de envolvente y hace caer su golpe en el momento que elijas, efectos sintetizados o alineados en su golpe, −14 LUFS. |
 | **Movimiento que se asienta** | Cámaras, transiciones, subtítulos palabra por palabra, partículas, gráficos que se dibujan solos y grillas de pulsos, todo en función del tiempo. Sin rebotes ni sobrepasos. |
 | **Un estudio** | Una línea de tiempo en el navegador con marcas de narración, avance cuadro a cuadro, zonas seguras y la mezcla sincronizada. |
+| **Video real y un editor** | Cortas tus propios clips en una línea de tiempo en el navegador: uniones, recortes, encuadre, velocidad, luz y fundidos, guardados en `edit.json` y renderizados exactos cuadro a cuadro. |
 | **Presentaciones y documentos** | Decks con presentador en el navegador y un PDF por deck; documentos A4, carta y A5, y páginas largas para infografías. Cada PDF se revisa: fuentes Type 3, sombras y cantidad de páginas. |
 | **Imágenes fijas** | Carruseles, capturas para las tiendas, tarjetas de enlace, historias y portadas en todos sus tamaños, desde una plantilla y un archivo de datos. |
 | **Tutoriales de producto** | Capturas de una app real con los datos privados difuminados, y luego cámara, cursor, tecleo y anotaciones que apuntan a los elementos por nombre. |
@@ -75,6 +76,7 @@ npm link                      # deja disponible el comando `ambar`
 
 ambar studio examples/launch  # abre el video de lanzamiento en el estudio
 ambar render examples/launch  # → examples/launch/out/launch.mp4
+ambar edit examples/footage   # corta el ejemplo footage en el editor
 ```
 
 Un proyecto propio:
@@ -172,7 +174,62 @@ El lenguaje de movimiento de las piezas terminadas, como funciones del tiempo.
   <img src="docs/assets/studio.png" width="100%" alt="AMBAR Studio con el video de lanzamiento, las zonas seguras activas y cinco marcas de narración en la línea de tiempo">
 </p>
 
-### `// 08` Tutoriales sobre apps reales
+### `// 08` Video real y el editor
+
+AMBAR también corta video real. Pones tus clips en `footage/`, junto a la composición, y `ambar edit <proyecto>` abre un editor en el navegador: a la izquierda la composición en vivo con tus cambios, al centro el clip del corte elegido, a la derecha un inspector y abajo una línea de tiempo con el sonido, las marcas de narración y cada corte.
+
+<p align="center">
+  <img src="docs/assets/edit.gif" width="100%" alt="AMBAR Edit: elegir un corte, arrastrar la unión entre dos cortes, elegir qué parte del clip se ve, entibiar la luz, soltar un clip de la biblioteca y reproducir el resultado en vivo">
+</p>
+
+| En la línea de tiempo | |
+|---|---|
+| **Uniones** | Arrastras la línea entre dos cortes: uno crece, el otro se achica y el total no cambia. Se ajusta a las marcas de narración, a los otros cortes y al cabezal (Alt para moverla libre). |
+| **Bordes** | Un corte con tiempo libre al lado se recorta por cualquiera de sus extremos. |
+| **Orden** | Arrastras un corte hacia el lado para cambiarlo de lugar con sus vecinos; cada uno conserva su duración. |
+| **Biblioteca** | Sueltas un clip sobre un corte para reemplazarlo (al centro) o dividirlo (en los bordes), o en tiempo vacío para agregar uno. |
+| **Dividir y borrar** | `S` divide en el cabezal, `⌫` borra y `⇧⌫` borra y cierra el hueco. Deshacer y rehacer con `⌘Z` / `⇧⌘Z`. |
+
+| En el inspector | |
+|---|---|
+| **Qué parte se ve** | Una tira con el clip completo y una ventana que arrastras. |
+| **Encuadre** | Zoom y posición: arrastras el recuadro sobre el clip o la imagen en vivo, o usas la rueda. |
+| **Velocidad** | De 0,25× a 4×; si el corte pasa el final del clip, se queda en el último cuadro. |
+| **Luz y color** | Brillo, contraste, saturación y calidez, para un corte o para todos los cortes de un clip. |
+| **Fundido** | Una disolvencia desde el corte anterior. |
+
+Guardar escribe `edit.json` con una línea por corte, para que cada cambio se lea bien en un diff; la versión anterior queda en `out/edit-history/`. Renderizar guarda y corre `ambar render`, con el avance en la barra.
+
+```json
+{
+  "sources": { "fractal": { "file": "footage/fractal.mp4", "name": "Fractal zoom" } },
+  "cuts": [
+    { "source": "fractal", "start": 3.2, "end": 7.4, "from": 1, "speed": 1, "zoom": 1.2, "x": 0.5, "y": 0.4, "light": { "warmth": 0.3 }, "fade": 0.4 }
+  ]
+}
+```
+
+En la escena, `footage()` pone los cortes debajo de todo lo demás y muestra el cuadro justo del clip justo para cualquier `t`. Los cuadros los extrae `ambar footage`, que `render`, `check`, `studio` y `edit` corren por ti, solo para los clips que cambiaron, así el render sigue exacto cuadro a cuadro.
+
+```js
+import { footage } from '/@ambar/runtime/footage.js'
+
+video({
+  async setup ({ stage }) { S.footage = await footage(stage) },
+  render (t) {
+    S.footage.render(t)
+    const cut = S.footage.cutAt(t) // los títulos pueden seguir al corte en pantalla
+  }
+})
+```
+
+<p align="center">
+  <img src="docs/assets/footage.gif" width="72%" alt="El ejemplo footage: un brillo, un zoom a un fractal y el Juego de la Vida cortados juntos, cada uno con su encuadre y su luz, bajo títulos que siguen a los cortes">
+</p>
+
+El ejemplo de `examples/footage` usa clips generados con ffmpeg (un zoom a un fractal, el Juego de la Vida, la Regla 30 y un degradado ámbar), así que no trae material de terceros.
+
+### `// 09` Tutoriales sobre apps reales
 
 `ambar capture` recorre una app web con Chrome sin interfaz, siguiendo los pasos de `capture.json`, y guarda una captura por paso más la posición de cada elemento que nombres. Todo lo que coincida con `redact` se difumina en el navegador antes de la captura, así que los datos privados nunca llegan a un PNG.
 
@@ -219,7 +276,7 @@ En una escena, `sc.clip('create', t - at, { rate: 1.3 })` reproduce el clip dent
   <img src="docs/assets/tutorial.png" width="100%" alt="Cuatro momentos del tutorial de Harbor: el correo tecleándose, el tablero con la dirección difuminada, el diálogo de nueva tarea y la tarea guardada">
 </p>
 
-### `// 09` Presentaciones, documentos e imágenes fijas
+### `// 10` Presentaciones, documentos e imágenes fijas
 
 Cada `<section class="slide">` es una lámina. Abre el HTML para presentar (flechas, espacio, `F` para pantalla completa) o expórtalo:
 
@@ -249,11 +306,13 @@ ambar doc infografia.html --long --png  # → una página PDF larga + un PNG arm
   <img src="docs/assets/store.png" width="100%" alt="Cinco capturas para App Store: un titular, un teléfono con la app y una tarjeta flotante">
 </p>
 
-### `// 10` Comandos
+### `// 11` Comandos
 
 | Comando | Qué hace |
 |---|---|
 | `ambar studio <proyecto>` | Estudio con línea de tiempo en el navegador |
+| `ambar edit <proyecto>` | Editor de video en el navegador: cortas los clips de `footage/` en una línea de tiempo → `edit.json` |
+| `ambar footage <proyecto>` | Extrae los cuadros de cada clip de `footage/` (render, check, studio y edit lo hacen solos) |
 | `ambar render <proyecto>` | Narración, mezcla, cuadros y codificación → `out/<nombre>.mp4` |
 | `ambar render <proyecto> --frames 0,1.5,3` | Imágenes PNG en esos segundos |
 | `ambar render <proyecto> --gif out.gif` | Un GIF en loop (`--from`, `--to`, `--gif-fps`, `--width`) |
@@ -270,17 +329,17 @@ ambar doc infografia.html --long --png  # → una página PDF larga + un PNG arm
 | `ambar new <carpeta>` | Un video nuevo, `--deck`, `--doc`, `--carousel`, `--store`, `--og`, `--infographic` o `--proposal`, desde una plantilla |
 | `ambar skill` | Enlaza la skill y el agente de Claude Code en `~/.claude` (`--remove`) |
 
-### `// 11` Cómo funciona
+### `// 12` Cómo funciona
 
 ```
 bin/ambar.js            CLI
-src/commands/           studio · render · voice · mix · capture · check · slides · doc · stills · embed · new · skill
-src/lib/                servidor local, Chrome sin interfaz, ffmpeg, línea de tiempo, análisis de audio, efectos sintetizados, WAV, revisión de PDF
-runtime/                lo que importan las escenas: ambar.js (tiempo, easing, texto, formatos) · motion · fx · charts · captions · screen · player · slides · doc · stills · fuentes
-studio/                 el estudio con línea de tiempo
+src/commands/           studio · edit · render · voice · mix · capture · check · slides · doc · stills · embed · new · skill
+src/lib/                servidor local, Chrome sin interfaz, ffmpeg, línea de tiempo, cuadros de video, análisis de audio, efectos sintetizados, WAV, revisión de PDF
+runtime/                lo que importan las escenas: ambar.js (tiempo, easing, texto, formatos) · motion · fx · charts · captions · footage · screen · player · slides · doc · stills · fuentes
+studio/                 el estudio con línea de tiempo y el editor de video (edit.html)
 mascot/ambar.js         ÁMBAR, un SVG por cuadro
 .claude/               la skill ambar (SKILL.md + referencias) y el agente ambar-producer
-examples/               video de lanzamiento · hero · tutorial · movimiento · deck · informe
+examples/               video de lanzamiento · hero · tutorial · movimiento · footage · deck · informe
 templates/              video · deck · doc · carrusel · tienda · og · infografía · propuesta · el brief AMBAR.md
 ```
 
@@ -288,7 +347,7 @@ Un servidor local publica el proyecto en `/` y AMBAR en `/@ambar/`, así una esc
 
 Medido en un Apple M5 Pro: el video de lanzamiento de 24 segundos en 1080p, con cinco líneas de narración y doce efectos, se renderiza en 28,7 segundos.
 
-### `// 12` ÁMBAR
+### `// 13` ÁMBAR
 
 ÁMBAR es la mascota: gel ámbar con un núcleo de miel oscura y ojos de cápsula. `mascot()` la dibuja en SVG para el cuadro actual, así que se mueve con la escena y se renderiza como todo lo demás.
 
@@ -300,10 +359,10 @@ Expresiones: `normal`, `feliz`, `pensativa`, `sorprendida`, `enojada`, `triste`,
 
 **Viva solo a partir del tiempo.** Habla siguiendo la envolvente real de la voz (`talk()` de `captions.js`), y `blinks`, `moods`, `gazeAt` y `smoothPath` resuelven parpadeos, cambios de ánimo, mirada y llegadas. `AmbarKit.ambar.figure()` pone una ÁMBAR pequeña en el subtítulo.
 
-### `// 13` Desarrollo
+### `// 14` Desarrollo
 
 ```bash
-npm test                # runtime, movimiento, subtítulos, mascota, audio, mezcla, imágenes fijas, PDF, captura, revisión y skill
+npm test                # runtime, edición de video, movimiento, subtítulos, mascota, audio, mezcla, imágenes fijas, PDF, captura, revisión y skill
 npm run readme-assets   # vuelve a renderizar todas las imágenes de este README
 ```
 

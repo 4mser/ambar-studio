@@ -33,10 +33,23 @@ function within (base, urlPath) {
   return file === base || file.startsWith(base + sep) ? file : null
 }
 
-export function serve (projectDir, { port = 0 } = {}) {
+/**
+ * Serves projectDir. `api(req, res, url)` handles extra routes first (the
+ * editor's): return true when it answered.
+ */
+export function serve (projectDir, { port = 0, api } = {}) {
   const base = resolve(projectDir)
-  const server = createServer((req, res) => {
+  const server = createServer(async (req, res) => {
     const url = new URL(req.url, 'http://localhost')
+    if (api) {
+      try {
+        if (await api(req, res, url)) return
+      } catch (error) {
+        if (res.headersSent) return res.destroy()
+        res.writeHead(500, { 'content-type': 'application/json' })
+        return res.end(JSON.stringify({ error: error.message }))
+      }
+    }
     let file = url.pathname.startsWith('/@ambar/')
       ? within(ROOT, url.pathname.slice('/@ambar'.length))
       : within(base, url.pathname)

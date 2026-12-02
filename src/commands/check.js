@@ -12,6 +12,7 @@ import { openPage, waitForComposition } from '../lib/browser.js'
 import { resolveTime } from '../lib/timeline.js'
 import { amber, bold, dim, done, green, red, step } from '../lib/log.js'
 import { stills } from './stills.js'
+import { prepareFootage } from '../lib/footage.js'
 
 /** What kind of piece an entry file is, from the runtime it loads */
 export function kindOf (html) {
@@ -141,8 +142,10 @@ function auditLayout ({ rootSelector, index, minFont, balance = false }) {
     const size = parseFloat(getComputedStyle(el).fontSize) * (r.height / (el.offsetHeight || r.height))
     if (size < minFont) issues.push({ level: 'warn', message: `${label(el)} is ${size.toFixed(1)}px, under ${minFont}px` })
   }
-  // Composition: where the content sits in the frame (videos and slides)
-  if (balance) {
+  // Composition: where the content sits in the frame (videos and slides).
+  // Footage on screen fills the frame by itself: text over it may sit anywhere.
+  const footageOn = [...root.querySelectorAll('.ambar-footage img')].some((img) => img.getAttribute('src') && Number(getComputedStyle(img).opacity) > 0.5)
+  if (balance && !footageOn) {
     const area = frame.width * frame.height
     let box = null
     for (const el of root.querySelectorAll('*')) {
@@ -329,6 +332,7 @@ export async function check (project, { json = false, at = [] } = {}) {
     const sheets = readdirSync(join(project.outDir, name)).filter((f) => f.startsWith('sheet-'))
     if (sheets.length) writeFileSync(join(dir, 'sheet.png'), readFileSync(join(project.outDir, name, sheets[0])))
   }
+  if (kind === 'video') await prepareFootage(project)
   const server = kind === 'still' ? null : await serve(project.dir)
   try {
     if (kind === 'still') { /* done above */ } else if (kind === 'video') await checkVideo(project, server, report, dir, at)

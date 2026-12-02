@@ -25,7 +25,9 @@ export function progress (label, total) {
     const filled = Math.round(pct * width)
     const bar = amber('█'.repeat(filled)) + dim('░'.repeat(width - filled))
     const line = `  ${bar} ${String(shown).padStart(3)}% ${dim(`${label} ${value}/${total}`)}`
-    if (tty) process.stdout.write(`\r${line}${value >= total ? '\n' : ''}`)
+    // AMBAR_PROGRESS=1: one machine-readable line per percent (the editor reads them)
+    if (process.env.AMBAR_PROGRESS) console.log(`@progress ${label} ${value}/${total}`)
+    else if (tty) process.stdout.write(`\r${line}${value >= total ? '\n' : ''}`)
     else if (value >= total) console.log(line)
   }
 }

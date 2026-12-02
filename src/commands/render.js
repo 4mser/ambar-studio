@@ -8,8 +8,10 @@ import { assertFfmpeg, imageEncoder, run } from '../lib/ffmpeg.js'
 import { voice } from './voice.js'
 import { mix } from './mix.js'
 import { done, progress, seconds, step } from '../lib/log.js'
+import { prepareFootage } from '../lib/footage.js'
 
 async function openComposition (project) {
+  await prepareFootage(project)
   const server = await serve(project.dir)
   const { browser, page, errors } = await openPage(`${server.url}/${project.entry}?render${project.query ?? ""}`)
   const comp = await waitForComposition(page, errors)

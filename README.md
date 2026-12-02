@@ -24,6 +24,7 @@ Everything in this README was rendered by AMBAR itself.
 | **A real mix** | Music that ducks under the voice with an envelope follower and lands its hit on the moment you choose, sound effects synthesized or aligned on their peak, −14 LUFS. |
 | **Motion that settles** | Cameras, transitions, word-timed captions, particles, self-drawing charts and beat grids, all functions of time. No bounce, no overshoot. |
 | **A studio** | A timeline in the browser with cue markers, frame stepping, safe areas and the mix in sync. |
+| **Real footage and an editor** | Cut your own clips on a timeline in the browser: joints, trims, framing, speed, light and fades, saved as `edit.json` and rendered frame-exact. |
 | **Slides and documents** | Decks with a browser presenter and a PDF per deck; A4, Letter and A5 documents, and long pages for infographics. Every PDF is checked for Type 3 fonts, shadows and page count. |
 | **Still images** | Carousels, store screenshots, link cards, stories and covers in every size from one template and a data file. |
 | **Product tutorials** | Captures of a real app with private data blurred, then camera, cursor, typing and callouts pointed at elements by name. |
@@ -75,6 +76,7 @@ npm link                      # makes the `ambar` command available
 
 ambar studio examples/launch  # open the launch video in the studio
 ambar render examples/launch  # → examples/launch/out/launch.mp4
+ambar edit examples/footage   # cut the footage example in the editor
 ```
 
 Start your own:
@@ -172,7 +174,62 @@ The motion language from finished pieces, as plain functions of time.
   <img src="docs/assets/studio.png" width="100%" alt="AMBAR Studio with the launch video, safe areas on and five narration cues on the timeline">
 </p>
 
-### `// 08` Tutorials over real apps
+### `// 08` Real footage and the editor
+
+AMBAR also cuts real video. Put your clips in `footage/` next to the composition and `ambar edit <project>` opens an editor in the browser: the composition plays live on the left with your changes, the clip of the selected cut in the middle, an inspector on the right, and a timeline with the sound, the narration cues and every cut.
+
+<p align="center">
+  <img src="docs/assets/edit.gif" width="100%" alt="AMBAR Edit: selecting a cut, dragging the joint between two cuts, choosing the part of the clip that plays, warming the light, dropping a clip from the library and playing the result live">
+</p>
+
+| On the timeline | |
+|---|---|
+| **Joints** | Drag the line between two cuts: one grows, the other shrinks, the total stays. Snaps to narration cues, other cuts and the playhead (Alt for none). |
+| **Edges** | A cut with free time beside it trims from either end. |
+| **Order** | Drag a cut sideways to swap it with its neighbours; each keeps its length. |
+| **Library** | Drag a clip onto a cut to replace it (middle) or split it (edges), or onto empty time to add one. |
+| **Split and delete** | `S` splits at the playhead, `⌫` deletes, `⇧⌫` deletes and closes the gap. Undo and redo with `⌘Z` / `⇧⌘Z`. |
+
+| In the inspector | |
+|---|---|
+| **The part that plays** | A strip of the whole clip with a window you drag. |
+| **Framing** | Zoom and position: drag the box over the clip, drag the live picture, or use the wheel. |
+| **Speed** | 0.25× to 4×; past the clip's end the last frame holds. |
+| **Light and color** | Brightness, contrast, saturation and warmth, for one cut or for every cut of a clip. |
+| **Fade** | A dissolve in from the cut before. |
+
+Save writes `edit.json`, one line per cut, so a change reads well in a diff; the previous version is kept in `out/edit-history/`. Render saves and runs `ambar render` with its progress in the bar.
+
+```json
+{
+  "sources": { "fractal": { "file": "footage/fractal.mp4", "name": "Fractal zoom" } },
+  "cuts": [
+    { "source": "fractal", "start": 3.2, "end": 7.4, "from": 1, "speed": 1, "zoom": 1.2, "x": 0.5, "y": 0.4, "light": { "warmth": 0.3 }, "fade": 0.4 }
+  ]
+}
+```
+
+In the scene, `footage()` puts the cuts under everything else and shows the right frame of the right clip for any `t`. The frames come from `ambar footage`, which `render`, `check`, `studio` and `edit` run for you, only for clips that changed, so a render stays exact frame by frame.
+
+```js
+import { footage } from '/@ambar/runtime/footage.js'
+
+video({
+  async setup ({ stage }) { S.footage = await footage(stage) },
+  render (t) {
+    S.footage.render(t)
+    const cut = S.footage.cutAt(t) // titles can follow the cut on screen
+  }
+})
+```
+
+<p align="center">
+  <img src="docs/assets/footage.gif" width="72%" alt="The footage example: a glow, a fractal zoom and the Game of Life cut together, each with its own framing and light, under titles that follow the cuts">
+</p>
+
+The example in `examples/footage` uses clips generated with ffmpeg (a fractal zoom, the Game of Life, Rule 30 and an amber gradient), so it carries no third-party footage.
+
+### `// 09` Tutorials over real apps
 
 `ambar capture` walks through a web app with headless Chrome, following the steps in `capture.json`, and saves a screenshot per step plus the position of every element you name. Anything matching `redact` is blurred in the browser before the screenshot, so private data never reaches a PNG.
 
@@ -219,7 +276,7 @@ In a scene, `sc.clip('create', t - at, { rate: 1.3 })` plays the clip inside the
   <img src="docs/assets/tutorial.png" width="100%" alt="Four moments of the Harbor tutorial: typing the email, the board with the blurred address, the new task dialog and the saved task">
 </p>
 
-### `// 09` Slides, documents and still images
+### `// 10` Slides, documents and still images
 
 Every `<section class="slide">` is a slide. Open the HTML to present it (arrows, space, `F` for fullscreen), or export it:
 
@@ -249,11 +306,13 @@ ambar doc infographic.html --long --png # → one long PDF page + a stitched PNG
   <img src="docs/assets/store.png" width="100%" alt="Five App Store screenshots: a headline, a phone with the app and a floating card">
 </p>
 
-### `// 10` Commands
+### `// 11` Commands
 
 | Command | What it does |
 |---|---|
 | `ambar studio <project>` | Timeline studio in the browser |
+| `ambar edit <project>` | Footage editor in the browser: cut the clips in `footage/` on a timeline → `edit.json` |
+| `ambar footage <project>` | Extracts the frames of every clip in `footage/` (render, check, studio and edit do it too) |
 | `ambar render <project>` | Narration, mix, frames and encode → `out/<name>.mp4` |
 | `ambar render <project> --frames 0,1.5,3` | PNG stills at those seconds |
 | `ambar render <project> --gif out.gif` | A looping GIF (`--from`, `--to`, `--gif-fps`, `--width`) |
@@ -270,17 +329,17 @@ ambar doc infographic.html --long --png # → one long PDF page + a stitched PNG
 | `ambar new <dir>` | A new video, `--deck`, `--doc`, `--carousel`, `--store`, `--og`, `--infographic` or `--proposal` from a template |
 | `ambar skill` | Links the Claude Code skill and agent into `~/.claude` (`--remove`) |
 
-### `// 11` How it works
+### `// 12` How it works
 
 ```
 bin/ambar.js            CLI
-src/commands/           studio · render · voice · mix · capture · check · slides · doc · stills · embed · new · skill
-src/lib/                local server, headless Chrome, ffmpeg, timeline, audio analysis, synthesized effects, WAV, PDF checks
-runtime/                what scenes import: ambar.js (time, easing, text, formats) · motion · fx · charts · captions · screen · player · slides · doc · stills · fonts
-studio/                 the timeline studio
+src/commands/           studio · edit · render · voice · mix · capture · check · slides · doc · stills · embed · new · skill
+src/lib/                local server, headless Chrome, ffmpeg, timeline, footage frames, audio analysis, synthesized effects, WAV, PDF checks
+runtime/                what scenes import: ambar.js (time, easing, text, formats) · motion · fx · charts · captions · footage · screen · player · slides · doc · stills · fonts
+studio/                 the timeline studio and the footage editor (edit.html)
 mascot/ambar.js         ÁMBAR, an SVG per frame
 .claude/               the ambar skill (SKILL.md + references) and the ambar-producer agent
-examples/               launch video · hero · tutorial · motion · deck · report
+examples/               launch video · hero · tutorial · motion · footage · deck · report
 templates/              video · deck · doc · carousel · store · og · infographic · proposal · the AMBAR.md brief
 ```
 
@@ -288,7 +347,7 @@ A local server publishes the project at `/` and AMBAR at `/@ambar/`, so a scene 
 
 Measured on an Apple M5 Pro: the 24-second 1080p launch video, with five narration lines and twelve effects, renders in 28.7 seconds.
 
-### `// 12` ÁMBAR
+### `// 13` ÁMBAR
 
 ÁMBAR is the mascot: amber gel with a dark honey core and capsule eyes. `mascot()` draws it as SVG for the current frame, so it moves with the scene and renders like everything else.
 
@@ -300,10 +359,10 @@ Expressions: `normal`, `feliz`, `pensativa`, `sorprendida`, `enojada`, `triste`,
 
 **Alive from time alone.** Talking follows the real voice envelope (`talk()` from `captions.js`), and `blinks`, `moods`, `gazeAt` and `smoothPath` handle blinking, mood crossfades, gaze and arrivals. `AmbarKit.ambar.figure()` puts a small ÁMBAR in a caption.
 
-### `// 13` Development
+### `// 14` Development
 
 ```bash
-npm test                # runtime, motion, captions, mascot, audio, mix, stills, PDF checks, capture, check and skill
+npm test                # runtime, footage edits, motion, captions, mascot, audio, mix, stills, PDF checks, capture, check and skill
 npm run readme-assets   # re-renders every image in this README
 ```
 

@@ -16,6 +16,7 @@ import { execFileSync } from 'node:child_process'
 import { serve, ROOT } from '../src/lib/server.js'
 import { run } from '../src/lib/ffmpeg.js'
 import { done, step } from '../src/lib/log.js'
+import { editDemo } from './edit-demo.js'
 
 const ASSETS = join(ROOT, 'docs', 'assets')
 mkdirSync(ASSETS, { recursive: true })
@@ -111,5 +112,10 @@ await new Promise((r) => setTimeout(r, 400))
 await tab.screenshot({ path: join(ASSETS, 'studio.png') })
 await browser.close()
 await server.close()
+
+// 10 · footage: the example's cuts as an animation, and the editor at work
+step('Footage')
+await renderGif(loadProject(ex('footage')), join(ASSETS, 'footage.gif'), { from: 2.4, to: 8.6, fps: 10, width: 720 })
+await editDemo()
 
 done('README assets', 'docs/assets/')

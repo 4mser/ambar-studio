@@ -8,6 +8,8 @@ import { slides } from '../src/commands/slides.js'
 import { doc } from '../src/commands/doc.js'
 import { stills, previewStills } from '../src/commands/stills.js'
 import { studio } from '../src/commands/studio.js'
+import { edit } from '../src/commands/edit.js'
+import { extractFootage, allSources } from '../src/lib/footage.js'
 import { scaffold } from '../src/commands/new.js'
 import { capture } from '../src/commands/capture.js'
 import { check } from '../src/commands/check.js'
@@ -23,6 +25,8 @@ const HELP = `
 
   ${bold('Video')}
     ambar studio <project>              timeline studio in the browser
+    ambar edit <project>                footage editor: cut real video on the timeline → edit.json
+    ambar footage <project>             extract the frames of every video in footage/ (render does it too)
     ambar render <project>              narration + mix + frames → out/<name>.mp4
       --query v                         render a variant (?v) → out/<name>-v.mp4 (also for check)
       --fps <n>                         override the composition frame rate
@@ -100,6 +104,10 @@ async function main () {
   switch (command) {
     case 'studio':
       return studio(project, { port: num(args.port), open: args.open !== false })
+    case 'edit':
+      return edit(project, { port: num(args.port), open: args.open !== false })
+    case 'footage':
+      return extractFootage(project, { sources: allSources(project) })
     case 'render':
       if (args.frames) {
         const times = args.frames === true ? [] : String(args.frames).split(',').map(Number)

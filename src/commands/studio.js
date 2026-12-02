@@ -2,8 +2,10 @@
 import { spawn } from 'node:child_process'
 import { serve } from '../lib/server.js'
 import { amber, dim } from '../lib/log.js'
+import { prepareFootage } from '../lib/footage.js'
 
 export async function studio (project, { port = 4747, open = true } = {}) {
+  await prepareFootage(project)
   let server
   try {
     server = await serve(project.dir, { port })
