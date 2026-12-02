@@ -48,7 +48,7 @@
     "slides": "node bin/ambar.js slides examples/deck/deck.html",
     "doc": "node bin/ambar.js doc examples/report/report.html",
     "readme-assets": "node scripts/readme-assets.js",
-    "test": "node --test test/"
+    "test": "node --test test/*.test.js"
   },
   "engines": {
     "node": ">=20"
