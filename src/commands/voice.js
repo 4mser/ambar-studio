@@ -307,7 +307,7 @@ export async function verifyVoice (project) {
     await run(['-i', file, '-ac', '1', '-b:a', '64k', mp3])
     const audio = readFileSync(mp3).toString('base64')
     rmSync(mp3, { force: true })
-    const response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent', {
+    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${process.env.AMBAR_VERIFY_MODEL || 'gemini-3.5-flash-lite'}:generateContent`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
       body: JSON.stringify({
